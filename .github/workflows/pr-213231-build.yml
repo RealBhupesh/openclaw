@@ -1,0 +1,31 @@
+name: Full build for OpenClaw PR 213231
+on:
+  push:
+    branches: [validation/pr-213231-build]
+    paths: [.github/workflows/pr-213231-build.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CI: "true"
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fd005f133d342dff6102888fa8616839ed48fec5
+          persist-credentials: false
+      - name: Verify exact PR head
+        run: test "$(git rev-parse HEAD)" = fd005f133d342dff6102888fa8616839ed48fec5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@12.15.0
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Full build including declarations and packaging
+        run: pnpm build
