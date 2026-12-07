@@ -1,0 +1,31 @@
+name: Full build for OpenClaw issue 214702
+on:
+  push:
+    branches: [validation/acp-214702-build]
+    paths: [.github/workflows/acp-214702-build.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CI: "true"
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 566925dcff5e3a80d74c428a46f6bb81239fd6d5
+          persist-credentials: false
+      - name: Verify exact PR head
+        run: test "$(git rev-parse HEAD)" = 566925dcff5e3a80d74c428a46f6bb81239fd6d5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@12.15.0
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Full build including declarations and packaging
+        run: pnpm build
